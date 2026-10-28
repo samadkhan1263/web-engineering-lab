@@ -1,12 +1,14 @@
 {
-  "name": "web-enginnering-lab",
+  "name": "web-engineering-lab",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "lint": "npx eslint public",
     "format": "prettier --write .",
-    "start": "serve public"
+    "start": "serve public",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +17,7 @@
   "devDependencies": {
     "eslint": "^10.11.0",
     "prettier": "^3.9.9",
-    "serve": "^14.2.6"
+    "serve": "^14.2.6",
+    "typescript": "^7.0.2"
   }
 }

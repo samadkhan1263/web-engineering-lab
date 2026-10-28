@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Samad - Lab 04 - 2430-0177</title>
+  <title>Samad - Lab 05 - 2430-0177</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -23,7 +23,7 @@
 
   <main id="main-content">
     <section id="schedule">
-     
+
       <h2 class="span-all">Office Hours</h2>
 
       <table>
@@ -32,7 +32,6 @@
           <tr>
             <th scope="col">Day</th>
             <th scope="col">Time</th>
-           
             <th scope="col">Book</th>
           </tr>
         </thead>
@@ -42,7 +41,6 @@
             <td>
               <time datetime="10:00">10:00</time>–<time datetime="11:00">11:00</time>
             </td>
-           
             <td><button type="button" data-day="Monday" aria-label="Select Monday">Select</button></td>
           </tr>
           <tr>
@@ -62,7 +60,6 @@
         </tbody>
       </table>
 
-     
       <figure class="span-all">
         <svg role="img" aria-labelledby="pin-title" width="24" height="24" viewBox="0 0 24 24">
           <title id="pin-title">Location pin</title>
@@ -72,7 +69,6 @@
         <figcaption class="text-muted">All office hours are held in Room 214.</figcaption>
       </figure>
 
-     
       <p id="status" role="status" class="span-all text-muted"></p>
     </section>
 
@@ -83,37 +79,43 @@
     <section id="feedback">
       <h2>Send Feedback</h2>
 
-      <form action="#" method="post">
+      <!-- Task 1: novalidate turns off the browser's own validation bubbles -->
+      <form id="feedback-form" action="#" method="post" novalidate>
         <p>
           <label for="name">Name</label>
-          <input type="text" id="name" name="name" autocomplete="name" required />
+          <input type="text" id="name" name="name" autocomplete="name" required
+            aria-describedby="name-error" />
+          <span id="name-error" class="error"></span>
         </p>
 
         <p>
           <label for="email">Email</label>
           <input type="email" id="email" name="email" autocomplete="email" placeholder="you@case.edu" required
-            aria-describedby="email-hint" />
+            aria-describedby="email-hint email-error" />
           <span id="email-hint" class="text-muted">We will only use this email to reply to you.</span>
+          <span id="email-error" class="error"></span>
         </p>
 
-        
         <fieldset class="span-all">
           <legend>Topic</legend>
-          <input type="radio" id="topic-lectures" name="topic" value="lectures" required />
+          <input type="radio" id="topic-lectures" name="topic" value="lectures" required
+            aria-describedby="topic-error" />
           <label for="topic-lectures">Lectures</label>
           <input type="radio" id="topic-labs" name="topic" value="labs" />
           <label for="topic-labs">Labs</label>
           <input type="radio" id="topic-other" name="topic" value="other" />
           <label for="topic-other">Other</label>
+          <span id="topic-error" class="error"></span>
         </fieldset>
 
-       
         <p class="span-all">
           <label for="message">Message</label>
-          <textarea id="message" name="message" rows="5" required></textarea>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+          <span id="message-error" class="error"></span>
         </p>
 
         <button type="submit" aria-label="Send Feedback">Send Feedback</button>
+        <p id="form-status" role="status" class="span-all"></p>
       </form>
     </section>
   </main>
@@ -122,9 +124,17 @@
     <address>Samad, askjr1263@gmail.com</address>
   </footer>
 
- 
-  <script src="script.js"></script>
+  <!-- Task 1 (Legacy phase): jQuery 3.7.1 first, then the legacy script -->
+  <script src="feedback.js"></script>
+
+  <!-- Task 3: swap to the native port by replacing the two tags above with:
+  <script src="feedback.js"></script>
+  -->
+
+  
   <script type="module" src="main.js"></script>
+  <script type="module" src="feedback.js"></script>
+
 </body>
 
 </html>

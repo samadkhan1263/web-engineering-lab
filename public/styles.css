@@ -1,5 +1,50 @@
 @layer reset, base, components, utilities;
 
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body, h1, h2, p, figure {
+    margin: 0;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    --space: 1rem;
+    --color-bg: light-dark(oklch(98% 0.01 255), oklch(20% 0.02 255));
+    --color-text: light-dark(oklch(25% 0.02 255), oklch(94% 0.01 255));
+    --color-accent: light-dark(oklch(45% 0.18 255), oklch(75% 0.12 255));
+
+    --color-surface: color-mix(in oklch, var(--color-bg) 92%, var(--color-accent));
+    --color-border: color-mix(in oklch, var(--color-text) 55%, var(--color-bg));
+
+    
+    --color-error: light-dark(oklch(50% 0.20 25), oklch(72% 0.17 25));
+  }
+
+  body {
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-bg);
+    padding: var(--space);
+  }
+
+  h1, h2, a {
+    color: var(--color-accent);
+  }
+
+  input, textarea, button {
+    font: inherit;
+  }
+}
+
 @layer components {
   a:focus-visible,
   button:focus-visible,
@@ -22,7 +67,6 @@
     background: var(--color-bg);
   }
 
- 
   header {
     display: flex;
     flex-wrap: wrap;
@@ -33,7 +77,6 @@
     border-block-end: 1px solid var(--color-border);
   }
 
-  
   nav ul {
     display: flex;
     gap: 1.5rem;
@@ -48,11 +91,23 @@
     min-width: 48px;
     padding: 12px 8px;
     line-height: 24px;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  a[aria-current="location"] {
+    border-block-end: 2px solid currentColor;
+  }
+
+  main {
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding-block: 1rem;
   }
 
   table {
     width: 100%;
-    max-width: 100%;               
+    max-width: 100%;
     border-collapse: collapse;
     margin-top: 10px;
     margin-bottom: 20px;
@@ -74,7 +129,11 @@
     background-color: var(--color-surface);
   }
 
- 
+  tr.selected th,
+  tr.selected td {
+    background: color-mix(in oklch, var(--color-accent) 20%, var(--color-bg));
+  }
+
   figure {
     display: flex;
     align-items: center;
@@ -85,104 +144,7 @@
     display: block;
     margin: 20px auto;
   }
-}
 
-@layer reset {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  body, h1, h2, p, figure {
-    margin: 0;
-  }
-}
-
-@layer components {
-  main {
-    max-inline-size: 60rem;
-    margin-inline: auto;
-    padding-block: 1rem;
-  }
-}
-
-@layer components {
-  form p {
-    margin-block: 0.5rem 1rem;
-  }
-}
-
-@layer components {
-  a[aria-current="location"] {
-    border-block-end: 2px solid currentColor;
-  }
-}
-
-@layer components {
-  :where(nav ul li) a {
-    color: var(--color-accent);
-    text-decoration: none;
-  }
-}
-
-@layer base {
-  :root {
-    --space: 1rem;
-    --color-bg: #f4f9ff;
-    --color-text: #1b222b;
-    --color-accent: #0050b5;
-  }
-
-  body {
-    color: var(--color-text);
-    background: var(--color-bg);
-    padding: var(--space);
-  }
-
-  h1, h2 {
-    color: var(--color-accent);
-  }
-
-  a {
-    color: var(--color-accent);
-  }
-}
-
-@layer base {
-  body {
-    font-family: system-ui, sans-serif;
-    line-height: 1.5;
-  }
-
-  input, textarea, button {
-    font: inherit;
-  }
-}
-
-@layer base {
-  :root {
-    --color-bg: oklch(98% 0.01 255);
-    --color-text: oklch(25% 0.02 255);
-    --color-accent: oklch(45% 0.18 255);
-
-    --color-surface: color-mix(in oklch, var(--color-bg) 92%, var(--color-accent));
-    --color-border: color-mix(in oklch, var(--color-text) 55%, var(--color-bg));
-  }
-}
-
-@layer utilities {
-  .text-muted {
-    color: color-mix(in oklch, var(--color-text) 75%, var(--color-bg));
-  }
-
-  
-  .span-all {
-    grid-column: 1 / -1;
-  }
-}
-
-@layer components {
   label {
     display: block;
   }
@@ -208,7 +170,6 @@
     margin-inline-end: 1rem;
   }
 
- 
   #schedule {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -216,40 +177,25 @@
     align-items: start;
   }
 
-  
   form {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 var(--space);
   }
 
+  form p {
+    margin-block: 0.5rem 1rem;
+  }
+
   form button {
-    justify-self: start;         
+    justify-self: start;
   }
 
   input:not([type="radio"]),
   textarea {
-    inline-size: 100%;            
+    inline-size: 100%;
   }
 
- 
-  tr.selected th,
-  tr.selected td {
-    background: color-mix(in oklch, var(--color-accent) 20%, var(--color-bg));
-  }
-}
-
-@layer base {
-  :root {
-    color-scheme: light dark;
-
-    --color-bg: light-dark(oklch(98% 0.01 255), oklch(20% 0.02 255));
-    --color-text: light-dark(oklch(25% 0.02 255), oklch(94% 0.01 255));
-    --color-accent: light-dark(oklch(45% 0.18 255), oklch(75% 0.12 255));
-  }
-}
-
-@layer components {
   button {
     padding: 0.6rem 1.5rem;
     color: var(--color-bg);
@@ -266,8 +212,47 @@
   svg {
     color: var(--color-accent);
   }
+
+  
+  .error {
+    display: block;
+    color: var(--color-error);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
+ 
+  .error:empty {
+    display: none;
+  }
+
+  
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+
+  input[aria-invalid="true"]:focus-visible,
+  textarea[aria-invalid="true"]:focus-visible {
+    outline-color: var(--color-error);
+  }
+
+  
+  fieldset:has(input[aria-invalid="true"]) {
+    border-color: var(--color-error);
+  }
 }
 
+@layer utilities {
+  .text-muted {
+    color: color-mix(in oklch, var(--color-text) 75%, var(--color-bg));
+  }
+
+  .span-all {
+    grid-column: 1 / -1;
+  }
+}
 
 @media (max-width: 40rem) {
   #schedule,
