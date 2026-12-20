@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab 08 – Feedback API tests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #1a1a1a; background: #fafafa; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  nav { margin: 12px 0 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { padding: 4px 10px; border: 1px solid #ccc; border-radius: 6px; text-decoration: none; color: #1a1a1a; background: #fff; font-size: 13px; }
+  section { display: none; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+  section.active, body.all section { display: block; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  .goal { color: #555; margin: 0 0 12px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #888; background: #f0f0f0; cursor: pointer; }
+  .step { border-top: 1px dashed #ddd; padding-top: 10px; margin-top: 10px; }
+  .step:first-of-type { border-top: 0; }
+  .label { font-weight: 600; margin-bottom: 4px; }
+  pre { margin: 4px 0; padding: 10px 12px; background: #f5f5f7; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+  .req { background: #eef3ff; }
+  .status { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 600 13px ui-monospace, Menlo, monospace; color: #fff; }
+  .s2 { background: #1a7f37; } .s4 { background: #c2410c; } .s5 { background: #b91c1c; }
+  .hdr { font: 13px ui-monospace, Menlo, monospace; color: #333; }
+  .hdr b { color: #6d28d9; }
+  .note { margin-top: 10px; padding: 8px 12px; background: #fff8e1; border-left: 4px solid #f0b400; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Lab 08 – Feedback API tests</h1>
+<div>Endpoint: <code>/api/feedback</code> · Each section runs live requests against the running Next.js server.</div>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const API = "/api/feedback";
+const run = Date.now().toString(36); // unique per page load, so keys are always fresh
+const json = { "Content-Type": "application/json" };
+
+async function call(method, url, { headers = {}, body } = {}) {
+  const res = await fetch(url, { method, headers, body });
+  const text = await res.text();
+  let parsed; try { parsed = JSON.parse(text); } catch { parsed = text; }
+  return { method, url, reqHeaders: headers, reqBody: body, res, body: parsed };
+}
+
+function show(box, label, r) {
+  const step = document.createElement("div");
+  step.className = "step";
+  const reqLines = [`${r.method} ${r.url}`];
+  for (const [k, v] of Object.entries(r.reqHeaders)) reqLines.push(`${k}: ${v}`);
+  if (r.reqBody !== undefined) reqLines.push("", r.reqBody.length > 120 ? r.reqBody.slice(0, 120) + `… (${r.reqBody.length} chars)` : r.reqBody);
+  const cls = "s" + String(r.res.status)[0];
+  const hdrs = ["content-type", "idempotency-replayed"]
+    .filter((h) => r.res.headers.has(h))
+    .map((h) => `<b>${h}</b>: ${r.res.headers.get(h)}`).join("<br>");
+  step.innerHTML = `<div class="label">${label}</div>
+    <pre class="req"></pre>
+    <div><span class="status ${cls}">${r.res.status} ${r.res.statusText}</span></div>
+    <div class="hdr" style="margin-top:6px">${hdrs}</div>
+    <pre class="body"></pre>`;
+  step.querySelector(".req").textContent = reqLines.join("\n");
+  step.querySelector(".body").textContent = JSON.stringify(r.body, null, 2);
+  box.appendChild(step);
+  return r.body;
+}
+
+function note(box, html) {
+  const d = document.createElement("div"); d.className = "note"; d.innerHTML = html; box.appendChild(d);
+}
+
+const post = (key, obj, raw) => call("POST", API, {
+  headers: key ? { ...json, "Idempotency-Key": key } : { ...json },
+  body: raw ?? JSON.stringify(obj),
+});
+
+const tests = [
+  { id: "t2-get", title: "Task 2 – GET /api/feedback (defaults)", goal: "Default limit=10, offset=0, newest first, with a page envelope.",
+    run: async (b) => show(b, "Request", await call("GET", API)) },
+  { id: "t2-limit1", title: "Task 2 – GET ?limit=1&offset=0", goal: "One item, newest first; hasMore=true if more exist.",
+    run: async (b) => show(b, "Request", await call("GET", `${API}?limit=1&offset=0`)) },
+  { id: "t2-invalid", title: "Task 2 – Invalid limit → 400", goal: "Non-numeric limit and limit greater than 50 are rejected.",
+    run: async (b) => {
+      show(b, "limit=abc", await call("GET", `${API}?limit=abc`));
+      show(b, "limit=100", await call("GET", `${API}?limit=100`));
+      show(b, "limit=-1", await call("GET", `${API}?limit=-1`));
+    } },
+  { id: "t3-cursor", title: "Task 3 – Cursor pagination (first page → next page)", goal: "Items with id > after, ID ascending. The second request uses nextCursor from the first.",
+    run: async (b) => {
+      const p1 = show(b, "Page 1: limit=2&after=1", await call("GET", `${API}?limit=2&after=1`));
+      const c = p1.page?.nextCursor;
+      if (c) show(b, `Page 2: limit=2&after=${c} (nextCursor from page 1)`, await call("GET", `${API}?limit=2&after=${c}`));
+    } },
+  { id: "t3-both", title: "Task 3 – after + offset together → 400", goal: "Only one pagination style may be used per request.",
+    run: async (b) => {
+      show(b, "after=1&offset=0", await call("GET", `${API}?after=1&offset=0`));
+      show(b, "after=0 (must be positive)", await call("GET", `${API}?after=0`));
+    } },
+  { id: "t3-insert", title: "Task 3 – Insert between page requests (offset vs cursor)", goal: "Read page 1 in both modes, add an item, then read page 2 in both modes.",
+    run: async (b) => {
+      const o1 = show(b, "Offset page 1: limit=2&offset=0", await call("GET", `${API}?limit=2&offset=0`));
+      const c1 = show(b, "Cursor page 1: limit=2&after=1", await call("GET", `${API}?limit=2&after=1`));
+      show(b, "INSERT a new item between page requests", await post(`lab08-insert-${run}`, { name: "Hamza", message: "Inserted between pages " + run }));
+      const o2 = show(b, "Offset page 2: limit=2&offset=2", await call("GET", `${API}?limit=2&offset=2`));
+      show(b, `Cursor page 2: limit=2&after=${c1.page.nextCursor}`, await call("GET", `${API}?limit=2&after=${c1.page.nextCursor}`));
+      const seen = new Set(o1.data.map((x) => x.id));
+      const dup = o2.data.filter((x) => seen.has(x.id)).map((x) => `${x.name} (id ${x.id})`);
+      note(b, dup.length
+        ? `<b>Offset:</b> ${dup.join(", ")} appeared on <b>both</b> pages: the new item pushed everything down by one.<br><b>Cursor:</b> no repeats; the new item has a higher ID, so it appears on a later page.`
+        : "Offset page 2 had no repeat this time (check that page 1 was full).");
+    } },
+  { id: "t4-create", title: "Task 4 – POST create → 201", goal: "A new Idempotency-Key creates one item and returns it.",
+    run: async (b) => show(b, "New key", await post(`lab08-create-${run}`, { name: "Ava", message: "Helpful session" })) },
+  { id: "t4-replay", title: "Task 4 – Same key + same request → replay", goal: "The second request returns the original item (same id) with Idempotency-Replayed: true. Only one copy exists.",
+    run: async (b) => {
+      const key = `lab08-replay-${run}`;
+      const msg = "Replay test " + run;
+      const a = show(b, "First request", await post(key, { name: "Ava", message: msg }));
+      const c = show(b, "Retry: same key, same data (extra spaces are trimmed)", await post(key, { name: "  Ava ", message: msg + "  " }));
+      const list = show(b, "GET ?limit=50: check the collection", await call("GET", `${API}?limit=50`));
+      const copies = list.data.filter((x) => x.message === msg).length;
+      note(b, `Same id on both responses: <b>${a.id === c.id}</b> (id ${a.id}). Copies of "${msg}" in the collection: <b>${copies}</b>.`);
+    } },
+  { id: "t4-conflict", title: "Task 4 – Same key + different request → 409", goal: "Reusing a key with a different body is a conflict.",
+    run: async (b) => {
+      const key = `lab08-conflict-${run}`;
+      show(b, "First request", await post(key, { name: "Ava", message: "Original message" }));
+      show(b, "Same key, different message", await post(key, { name: "Ava", message: "Different message" }));
+    } },
+  { id: "t4-errors", title: "Task 4 – Validation and header errors", goal: "Malformed JSON → 400, empty name → 422, message over 1000 characters → 422, no key → 400, invalid key → 400.",
+    run: async (b) => {
+      show(b, "Malformed JSON", await post(`lab08-badjson-${run}`, null, '{"name":"Ava",'));
+      show(b, "Empty name", await post(`lab08-empty-${run}`, { name: "   ", message: "Hi" }));
+      show(b, "Message of 1001 characters", await post(`lab08-long-${run}`, { name: "Ava", message: "a".repeat(1001) }));
+      show(b, "No Idempotency-Key header", await post(null, { name: "Ava", message: "Hi" }));
+      show(b, "Invalid key (contains a space)", await post("bad key", { name: "Ava", message: "Hi" }));
+    } },
+];
+
+const nav = document.getElementById("nav"), main = document.getElementById("main");
+for (const t of tests) {
+  nav.insertAdjacentHTML("beforeend", `<a href="#${t.id}">${t.title.split(" – ")[0]}: ${t.title.split(" – ")[1]}</a>`);
+  const s = document.createElement("section"); s.id = t.id;
+  s.innerHTML = `<h2>${t.title}</h2><p class="goal">${t.goal}</p><button>Run again</button><div class="out"></div>`;
+  const out = s.querySelector(".out");
+  t.go = async () => { out.innerHTML = ""; try { await t.run(out); } catch (e) { note(out, "Error: " + e.message + " (is npm run dev running?)"); } };
+  s.querySelector("button").onclick = t.go;
+  main.appendChild(s);
+}
+nav.insertAdjacentHTML("beforeend", `<a href="/feedback">Task 5: Lab 7 /feedback page</a>`);
+
+function route() {
+  const t = tests.find((x) => "#" + x.id === location.hash) ?? tests[0];
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === t.id));
+  t.go();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
