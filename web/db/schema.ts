@@ -46,3 +46,19 @@ export const slotsRelations = relations(slots, ({ many }) => ({
 export const bookingsRelations = relations(bookings, ({ one }) => ({
   slot: one(slots, { fields: [bookings.slotId], references: [slots.id] }),
 }));
+
+// Lab 10, Task 1: accounts and login sessions.
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+});
+
+export const sessions = pgTable("sessions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});

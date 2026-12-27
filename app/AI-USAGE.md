@@ -49,3 +49,21 @@
   - _TODO (fill in yourself)._
 - Rejected and why:
   - _TODO (fill in yourself)._
+
+## Lab 10 – Authentication: Passwords, Sessions and Tokens
+
+- Tool: Claude Code (Claude Opus 5.5), used in VS Code.
+- Generated:
+  - Typed in the lab-sheet code: `users` and `sessions` tables in `web/db/schema.ts`, the new
+    `web/db/client.ts`, `web/lib/password.ts`, `web/lib/session.ts`, the Register, Log in and
+    My account pages and actions, the Log out button, the two menu links, and `scripts/hash.mts`,
+    `scripts/show-users.mts` and `scripts/jwt.mts`.
+  - Generated and applied the `0002_auth` migration and ran every script.
+  - Tested Register, Log in, the private window, the cookie settings, `document.cookie`, Log out and
+    the old-cookie check in headless Chrome, and took the screenshots in `lab10-screenshots/`.
+  - Wrote `web/AUTH-NOTES.md`: the real outputs, the Session or JWT table and the answers to the four
+    OAuth/passkey questions.
+- Reviewed:
+  - _TODO (fill in yourself)._
+- Rejected and why:
+  - _TODO (fill in yourself)._
