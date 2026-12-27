@@ -1,5 +1,21 @@
-/* Task 1 (Step 3): Lab 5 stylesheet copied from ../public/styles.css */
+/* =====================================================================
+   app/globals.css
+   ---------------------------------------------------------------------
+   TASK 1 (Step 3): "Bring in your stylesheet from Lab 5"
+   This whole file IS Task 1's stylesheet step. It was copied from the
+   Lab 5 stylesheet with:
+       cp ../public/styles.css app/globals.css
+   and the template's extra CSS file was removed with:
+       rm app/page.module.css
+   It is loaded once for every page by  import "./globals.css";
+   in app/layout.tsx (Task 2).
+
+   The comments below also show which later task uses each section.
+   ===================================================================== */
+
+
 @layer reset, base, components, utilities;
+
 
 @layer reset {
   *,
@@ -25,7 +41,7 @@
     --color-surface: color-mix(in oklch, var(--color-bg) 92%, var(--color-accent));
     --color-border: color-mix(in oklch, var(--color-text) 55%, var(--color-bg));
 
-    
+
     --color-error: light-dark(oklch(50% 0.20 25), oklch(72% 0.17 25));
   }
 
@@ -47,6 +63,7 @@
 }
 
 @layer components {
+  /* Keyboard focus outline for links, buttons and form fields */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -55,6 +72,7 @@
     outline-offset: 1px;
   }
 
+  /* TASK 2: skip link in app/layout.tsx ("Skip to main content") */
   .skip-link {
     position: absolute;
     left: -9999px;
@@ -68,6 +86,7 @@
     background: var(--color-bg);
   }
 
+  /* TASK 2: shared header in app/layout.tsx */
   header {
     display: flex;
     flex-wrap: wrap;
@@ -78,6 +97,7 @@
     border-block-end: 1px solid var(--color-border);
   }
 
+  /* TASK 2: menu with the three <Link> items (Home, Office Hours, Feedback) */
   nav ul {
     display: flex;
     gap: 1.5rem;
@@ -100,12 +120,14 @@
     border-block-end: 2px solid currentColor;
   }
 
+  /* TASK 1 + TASK 2: <main> that holds the Home page section and every other page */
   main {
     max-inline-size: 60rem;
     margin-inline: auto;
     padding-block: 1rem;
   }
 
+  /* TASK 3: Office Hours table (app/office-hours/page.tsx) */
   table {
     width: 100%;
     max-width: 100%;
@@ -135,6 +157,7 @@
     background: color-mix(in oklch, var(--color-accent) 20%, var(--color-bg));
   }
 
+  /* Left over from Lab 5 (not used in Lab 7) */
   figure {
     display: flex;
     align-items: center;
@@ -146,6 +169,7 @@
     margin: 20px auto;
   }
 
+  /* TASK 5: Feedback form labels and fields (app/feedback/page.tsx) */
   label {
     display: block;
   }
@@ -171,6 +195,7 @@
     margin-inline-end: 1rem;
   }
 
+  /* Left over from Lab 5 (not used in Lab 7) */
   #schedule {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -178,6 +203,7 @@
     align-items: start;
   }
 
+  /* TASK 5: Feedback form layout */
   form {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -197,6 +223,7 @@
     inline-size: 100%;
   }
 
+  /* TASK 4 + TASK 5: BookButton (Select/Cancel) and the form's Send button */
   button {
     padding: 0.6rem 1.5rem;
     color: var(--color-bg);
@@ -214,7 +241,7 @@
     color: var(--color-accent);
   }
 
-  
+  /* Left over from Lab 5 form validation (not used in Lab 7) */
   .error {
     display: block;
     color: var(--color-error);
@@ -222,12 +249,12 @@
     margin-top: 0.25rem;
   }
 
- 
+
   .error:empty {
     display: none;
   }
 
-  
+
   input[aria-invalid="true"],
   textarea[aria-invalid="true"] {
     border-color: var(--color-error);
@@ -239,7 +266,7 @@
     outline-color: var(--color-error);
   }
 
-  
+
   fieldset:has(input[aria-invalid="true"]) {
     border-color: var(--color-error);
   }
@@ -250,11 +277,14 @@
     color: color-mix(in oklch, var(--color-text) 75%, var(--color-bg));
   }
 
+  /* TASK 5: makes the Name and Message rows span the full form width
+     (used as className="span-all" in app/feedback/page.tsx) */
   .span-all {
     grid-column: 1 / -1;
   }
 }
 
+/* Responsive: the form becomes one column on small screens */
 @media (max-width: 40rem) {
   #schedule,
   form {

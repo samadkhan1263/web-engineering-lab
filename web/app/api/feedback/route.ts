@@ -21,8 +21,7 @@ function toPublic(item: Feedback): Feedback {
   return { id: item.id, name: item.name, message: item.message };
 }
 
-// Reads one query parameter as a whole number (digits only).
-// Returns undefined if absent, or an error message if the value is not allowed.
+
 function readWholeNumber(
   params: URLSearchParams,
   name: string,
@@ -103,15 +102,14 @@ interface NormalizedRequest {
 }
 
 interface IdempotencyRecord {
-  request: string; // normalized request, as JSON text, for comparison
-  result: Promise<Feedback>; // the created item (a promise while it is being saved)
+  request: string; 
+  result: Promise<Feedback>; 
 }
 
-// Process-local idempotency store: Idempotency-Key -> normalized request + result.
-// Limitations are documented in API-NOTES.md (lost on restart, not shared between instances).
+
 const idempotencyStore = new Map<string, IdempotencyRecord>();
 
-// 1–100 visible ASCII characters (0x21 '!' to 0x7E '~'; no spaces or control characters).
+
 const IDEMPOTENCY_KEY_PATTERN = /^[\x21-\x7E]{1,100}$/;
 
 function validateBody(
@@ -140,7 +138,7 @@ function validateBody(
 
   return { value: { name: trimmedName, message: trimmedMessage } };
 }
-
+  
 export async function POST(request: Request): Promise<Response> {
   try {
     // 1. Idempotency-Key header (400 if missing or invalid).

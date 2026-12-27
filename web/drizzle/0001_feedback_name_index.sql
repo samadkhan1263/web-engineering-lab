@@ -1,0 +1,1 @@
+CREATE INDEX "feedback_name_idx" ON "feedback" USING btree ("name");

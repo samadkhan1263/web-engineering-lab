@@ -1,16 +1,12 @@
-// Task 3 (Step 1): Helper that reads data/slots.json on the server.
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+// Lab 9, Task 6 (Step 2): reads the slots from PostgreSQL instead of data/slots.json.
+// One query fetches every slot together with its bookings (no N+1 problem).
+import { asc } from "drizzle-orm";
+import { db } from "@/db/client";
+import { slots } from "@/db/schema";
 
-export interface Slot {
-  day: string;
-  start: string;
-  end: string;
-  room: string;
-}
-
-export async function getSlots(): Promise<Slot[]> {
-  const file = path.join(process.cwd(), "data", "slots.json");
-  const text = await readFile(file, "utf8");
-  return JSON.parse(text) as Slot[];
+export async function getSlots() {
+  return db.query.slots.findMany({
+    with: { bookings: true },
+    orderBy: [asc(slots.id)],
+  });
 }

@@ -30,3 +30,22 @@
     tests I re-ran myself, what I checked against the lab sheet._
 - Rejected and why:
   - _TODO (fill in yourself): e.g. any suggestion I did not accept and my reason._
+
+## Lab 09 – Relational Data with PostgreSQL and Drizzle ORM
+
+- Tool: Claude Code (Claude Opus 5.5), used in VS Code.
+- Generated:
+  - Typed in the lab-sheet code for `web/db/schema.ts`, `web/db/client.ts`,
+    `web/drizzle.config.ts`, `web/lib/bookings.ts` and all five scripts in `web/scripts/`,
+    added the `feedback_name_idx` index, and changed `web/lib/slots.ts`,
+    `web/app/office-hours/page.tsx` ("Seats left" column) and `web/next.config.ts`.
+  - Ran the installs, both migrations and every script once, and copied the real outputs,
+    plans and times into `web/DB-NOTES.md` (the explanation sentences are left for me).
+  - Added `await client.close();` to the end of each script, because with PGlite 0.6.4 the
+    scripts otherwise never exit.
+  - Found that the project was in iCloud Drive (files were being removed from the Mac, which caused
+    timeouts), and moved the project to `~/dev/web-engineering-lab`, outside iCloud.
+- Reviewed:
+  - _TODO (fill in yourself)._
+- Rejected and why:
+  - _TODO (fill in yourself)._

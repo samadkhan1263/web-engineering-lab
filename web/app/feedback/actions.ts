@@ -1,5 +1,4 @@
-// Task 5 (Step 2): Server Action — "use server" makes saveFeedback run only on the server.
-// Task 6 (Step 2): revalidatePath("/feedback") tells Next.js the page is out of date and rebuilds it.
+
 "use server";
 
 import { revalidatePath } from "next/cache";

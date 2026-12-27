@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Task 6 (Step 4): saved feedback is data, not code
 /data/feedback.json
+
+# Lab 9, Task 6 (Step 5): the PGlite database is data; the migrations in drizzle/ are committed
+data/pgdata/
