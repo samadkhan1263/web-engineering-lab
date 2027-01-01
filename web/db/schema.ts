@@ -23,6 +23,8 @@ export const bookings = pgTable(
       .notNull()
       .references(() => slots.id),
     student: text("student").notNull(),
+    // Lab 11, Task 1: who made the booking
+    userId: integer("user_id").references(() => users.id),
   },
   (t) => [unique("one_booking_per_student").on(t.slotId, t.student)],
 );
@@ -47,12 +49,14 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
   slot: one(slots, { fields: [bookings.slotId], references: [slots.id] }),
 }));
 
-// Lab 10, Task 1: accounts and login sessions.
+
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  // Lab 11, Task 1: student or instructor
+  role: text("role").notNull().default("student"),
 });
 
 export const sessions = pgTable("sessions", {

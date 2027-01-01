@@ -67,3 +67,21 @@
   - _TODO (fill in yourself)._
 - Rejected and why:
   - _TODO (fill in yourself)._
+
+## Lab 11 – Authorisation and Cross-Site Scripting (XSS)
+
+- Tool: Claude Code (Claude Opus 5.5), used in VS Code.
+- Generated:
+  - Typed in the lab-sheet code: the `role` and `userId` columns, `id`/`role` in `getCurrentUser`,
+    `scripts/seed-users.mts`, `web/lib/auth.ts`, `app/bookings/[id]/page.tsx` (first with the IDOR,
+    then the ownership fix), the instructor page and action, the Trusted Types header and
+    `app/feedback/LivePreview.tsx` (first with `innerHTML`, then `textContent`).
+  - Made the careless `dangerouslySetInnerHTML` change on the feedback page, sent the XSS message,
+    and then restored the safe line.
+  - Generated and applied the `0003_roles` migration and ran `seed-users.mts` once.
+  - Tested every "before" and "after" in headless Chrome and took the screenshots in `lab11-screenshots/`.
+  - Wrote `web/SECURITY-NOTES.md`: the real results and the answers to the four questions.
+- Reviewed:
+  - _TODO (fill in yourself)._
+- Rejected and why:
+  - _TODO (fill in yourself)._

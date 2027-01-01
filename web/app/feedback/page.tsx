@@ -2,6 +2,7 @@
 // Task 5 (Step 3): Form that calls the saveFeedback Server Action, plus the list of saved messages.
 import { getFeedback } from "@/lib/feedback";
 import { saveFeedback } from "./actions";
+import LivePreview from "./LivePreview";
 
 export const metadata = { title: "Feedback" };
 
@@ -24,11 +25,14 @@ export default async function FeedbackPage() {
         </p>
         <button type="submit">Send</button>
       </form>
+      {/* Lab 11, Task 5 */}
+      <LivePreview />
 
       <h2>Messages ({items.length})</h2>
       <ul>
         {items.map((item) => (
           <li key={item.id}>
+            {/* Lab 11, Task 4: plain {item.message} - React escapes it, so stored HTML shows as text */}
             <strong>{item.name}:</strong> {item.message}
           </li>
         ))}

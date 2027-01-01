@@ -26,7 +26,8 @@ export async function getCurrentUser() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [row] = await db
-    .select({ name: users.name, email: users.email, expiresAt: sessions.expiresAt })
+    // Lab 11, Task 1: id and role are needed for the ownership and role checks
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role, expiresAt: sessions.expiresAt })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.id, sha256(token)));
