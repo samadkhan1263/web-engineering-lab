@@ -85,3 +85,18 @@
   - _TODO (fill in yourself)._
 - Rejected and why:
   - _TODO (fill in yourself)._
+
+## Lab 12 – SQL Injection and Server-Side Request Forgery (SSRF)
+
+- Tool: Claude Code (Claude Opus 5.5), used in VS Code.
+- Generated:
+  - Typed in the lab-sheet code: `web/lib/search.ts` (first the unsafe `sql.raw` version, then the
+    parameterised `ilike` version), `app/search/page.tsx`, `scripts/internal.mts`, and
+    `app/api/preview/route.ts` (first the unsafe version, then the allowlist version).
+  - Ran the searches and preview requests against my own local project only, took the screenshots in
+    `lab12-screenshots/`, and checked that no unsafe code is left before committing.
+  - Added the Lab 12 section to `web/SECURITY-NOTES.md`: real results and answers to the four questions.
+- Reviewed:
+  - _TODO (fill in yourself)._
+- Rejected and why:
+  - _TODO (fill in yourself)._
